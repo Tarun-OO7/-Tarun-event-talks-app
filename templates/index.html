@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes & Tweet Share</title>
+    
+    <!-- Google Fonts for Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Link to custom styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="gcp-logo-sim">
+                    <span class="logo-dot blue"></span>
+                    <span class="logo-dot red"></span>
+                    <span class="logo-dot yellow"></span>
+                    <span class="logo-dot green"></span>
+                </div>
+                <h1>BigQuery <span class="accent-text">Release Notes</span></h1>
+            </div>
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <span class="status-pulse green" id="statusPulse"></span>
+                    <span id="lastUpdatedText">Loading...</span>
+                </div>
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg class="icon spinner-icon" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <div class="main-grid">
+            <!-- Sidebar Controls -->
+            <aside class="controls-panel">
+                <div class="glass-card panel-inner">
+                    <h3>Filter & Search</h3>
+                    
+                    <!-- Search Input -->
+                    <div class="form-group">
+                        <label for="searchInput">Search Updates</label>
+                        <div class="search-wrapper">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="Search keyword, feature...">
+                        </div>
+                    </div>
+
+                    <!-- Type Filter -->
+                    <div class="form-group">
+                        <label>Filter by Type</label>
+                        <div class="tags-selector" id="typeTags">
+                            <button class="tag-filter active" data-type="all">All</button>
+                            <button class="tag-filter" data-type="Feature">Feature</button>
+                            <button class="tag-filter" data-type="Change">Change</button>
+                            <button class="tag-filter" data-type="Deprecated">Deprecated</button>
+                            <button class="tag-filter" data-type="Fixed">Fixed</button>
+                            <button class="tag-filter" data-type="Update">Update</button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Card inside Sidebar -->
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <span class="stat-num" id="totalCount">0</span>
+                            <span class="stat-lbl">Total Updates</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-num text-emerald" id="featuresCount">0</span>
+                            <span class="stat-lbl">Features</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes List -->
+            <main class="content-panel">
+                <!-- Skeleton Loader -->
+                <div class="skeleton-loader" id="skeletonLoader">
+                    <div class="glass-card skeleton-card"></div>
+                    <div class="glass-card skeleton-card"></div>
+                    <div class="glass-card skeleton-card"></div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state hidden" id="emptyState">
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                    <h4>No Release Notes Found</h4>
+                    <p>Try resetting your filter or search keywords.</p>
+                </div>
+
+                <!-- Notes List -->
+                <div class="notes-list" id="notesList"></div>
+            </main>
+
+            <!-- Tweet Composer Drawer -->
+            <aside class="tweet-drawer hidden" id="tweetDrawer">
+                <div class="glass-card drawer-inner">
+                    <div class="drawer-header">
+                        <h3>Compose Tweet</h3>
+                        <button id="closeDrawerBtn" class="close-btn" title="Deselect update">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="selected-details">
+                        <div class="selected-meta">
+                            <span class="badge" id="drawerBadge">Feature</span>
+                            <span class="selected-date" id="drawerDate">June 15, 2026</span>
+                        </div>
+                        <p class="selected-preview" id="drawerPreviewText">
+                            Select an update to preview detail...
+                        </p>
+                    </div>
+
+                    <div class="form-group tweet-box-group">
+                        <label for="tweetContent">Draft Tweet</label>
+                        <textarea id="tweetContent" rows="6" placeholder="Customize your tweet..."></textarea>
+                        
+                        <div class="tweet-footer">
+                            <span class="char-counter" id="charCounter">280</span>
+                            <button id="tweetBtn" class="btn btn-twitter">
+                                <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <span>Post on X / Twitter</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Script to run client code -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
